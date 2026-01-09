@@ -3,9 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.13.35931.197
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "SampleChat", "SampleChat.vbproj", "{AE3A20CE-E29F-4A94-A4DA-50A67DA2B869}"
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "SampleChat", "SampleChat\SampleChat.vbproj", "{AE3A20CE-E29F-4A94-A4DA-50A67DA2B869}"
 EndProject
-Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "ChatAI", "..\ChatAI\ChatAI.vbproj", "{B11E5862-DFB2-426B-8EBA-55CB8C3A8148}"
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "ChatAI", "ChatAI\ChatAI.vbproj", "{B11E5862-DFB2-426B-8EBA-55CB8C3A8148}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
