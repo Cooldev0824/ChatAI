@@ -1,4 +1,4 @@
-Option Strict Off
+п»їOption Strict Off
 Imports ChatAI
 
 Public Class Program
@@ -22,7 +22,7 @@ Public Class Program
 
                 Do While True
                     Console.WriteLine()
-                    Console.Write("Пользователь: ")
+                    Console.Write("РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ: ")
 
                     Dim question = Console.ReadLine()
                     If question = "exit" Then Exit Do
@@ -32,17 +32,17 @@ Public Class Program
 
                         For Each answer In dialog.AskStream(question)
                             If answer.Metadata.IsFirstFragment Then
-                                Console.Write("Ответ модели: " & answer.Content)
+                                Console.Write("РћС‚РІРµС‚ РјРѕРґРµР»Рё: " & answer.Content)
                             Else
                                 Console.Write(answer.Content)
                             End If
                         Next
 
-                        'Console.WriteLine("Ответ модели: " & answer.Content)
+                        'Console.WriteLine("РћС‚РІРµС‚ РјРѕРґРµР»Рё: " & answer.Content)
                         Console.WriteLine()
 
                     Catch ex As OperationCanceledException
-                        Console.WriteLine("Запрос отменён")
+                        Console.WriteLine("Р—Р°РїСЂРѕСЃ РѕС‚РјРµРЅС‘РЅ")
 
                     End Try
                 Loop
