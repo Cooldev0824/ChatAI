@@ -1,5 +1,7 @@
 ﻿Option Strict Off
 Imports ChatAI
+Imports SixLabors.ImageSharp.Formats.Png
+Imports SixLabors.ImageSharp.Processing
 
 Public Class Program
 
@@ -57,9 +59,12 @@ Public Class Program
 
 
     Public Shared Sub GetImageDescription()
+
+        Dim preparedImage = PrepareImageForModel("D:\PXL_20250902_072717651.jpg", 450)
+
         Using dialog As New ChatDialog(New ChatClient(clientOptions))
             Try
-                For Each answer In dialog.AskStream("Напиши, что изображено на фотографии", "D:\testImage.jpg")
+                For Each answer In dialog.AskStream("Напиши, что изображено на фотографии", New ImageBase64(preparedImage))
                     If answer.Metadata.IsFirstFragment Then
                         Console.Write("Ответ модели: " & answer.Content)
                     Else

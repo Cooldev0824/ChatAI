@@ -70,13 +70,30 @@ Public Class ChatDialog
     ''' <summary>
     ''' Метод диалога позволяет запросить ответ по мере генерации результата с прикреплением изображения
     ''' </summary>
-    ''' <param name="ImagePath">Путь к файлу изображения</param>
+    ''' <param name="Image">Путь к файлу изображения</param>
     ''' <param name="UserText">Промт пользователя</param>
     ''' <returns>Объект ответа полученный от LLM</returns>
-    Public Iterator Function AskStream(UserPromt As String, ImagePath As String, Optional Ct As CancellationToken = Nothing) As IEnumerable(Of ChatMessage)
+    Public Iterator Function AskStream(UserPromt As String, Image As ImageFilePath, Optional Ct As CancellationToken = Nothing) As IEnumerable(Of ChatMessage)
         Dim reqMsg As New ChatMessage(ChatRole.User, Nothing)
 
-        reqMsg.ContentParts.Add(New ChatImagePart(FileToUrlBase64(ImagePath)))
+        reqMsg.ContentParts.Add(New ChatImagePart(FileToUrlBase64(Image.FilePath)))
+        reqMsg.ContentParts.Add(New ChatTextPart(UserPromt))
+
+        For Each resMsg In InternalAskStream(reqMsg, Ct)
+            Yield resMsg
+        Next
+    End Function
+
+    ''' <summary>
+    ''' Метод диалога позволяет запросить ответ по мере генерации результата с прикреплением изображения
+    ''' </summary>
+    ''' <param name="Image">Изображение в формате Url Data</param>
+    ''' <param name="UserText">Промт пользователя</param>
+    ''' <returns>Объект ответа полученный от LLM</returns>
+    Public Iterator Function AskStream(UserPromt As String, Image As ImageBase64, Optional Ct As CancellationToken = Nothing) As IEnumerable(Of ChatMessage)
+        Dim reqMsg As New ChatMessage(ChatRole.User, Nothing)
+
+        reqMsg.ContentParts.Add(New ChatImagePart(Image.ImageUrl))
         reqMsg.ContentParts.Add(New ChatTextPart(UserPromt))
 
         For Each resMsg In InternalAskStream(reqMsg, Ct)

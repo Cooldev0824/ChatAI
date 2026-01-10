@@ -1,8 +1,8 @@
 ﻿Imports System.IO
 
-Public Module ChatHelper
+Friend Module ChatHelper
 
-    Public Function FileToUrlBase64(FilePath As String) As String
+    Friend Function FileToUrlBase64(FilePath As String) As String
 
         ' Получаем расширение файла
         Dim ext As String = IO.Path.GetExtension(FilePath).ToLowerInvariant()
