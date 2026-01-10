@@ -10,46 +10,68 @@ Public Class Program
                     }
 
     Public Shared Sub Main()
-        MainAsync.GetAwaiter().GetResult()
+
+        'MainAsync.GetAwaiter().GetResult()
+        GetImageDescription()
         Console.ReadLine()
     End Sub
 
     Public Shared Async Function MainAsync() As Task
-        Dim chat As New ChatClient(clientOptions)
+        Using chat As New ChatClient(clientOptions)
+            Using context As New ChatContext()
+                Using dialog As New ChatDialog(chat, context)
 
-        Using context As New ChatContext()
-            Using dialog As New ChatDialog(chat, context)
-
-                Do While True
-                    Console.WriteLine()
-                    Console.Write("Пользователь: ")
-
-                    Dim question = Console.ReadLine()
-                    If question = "exit" Then Exit Do
-
-                    Try
-                        'Dim answer = Await dialog.Ask(question)
-
-                        For Each answer In dialog.AskStream(question)
-                            If answer.Metadata.IsFirstFragment Then
-                                Console.Write("Ответ модели: " & answer.Content)
-                            Else
-                                Console.Write(answer.Content)
-                            End If
-                        Next
-
-                        'Console.WriteLine("Ответ модели: " & answer.Content)
+                    Do While True
                         Console.WriteLine()
+                        Console.Write("Пользователь: ")
 
-                    Catch ex As OperationCanceledException
-                        Console.WriteLine("Запрос отменён")
+                        Dim question = Console.ReadLine()
+                        If question = "exit" Then Exit Do
 
-                    End Try
-                Loop
+                        Try
+                            ' Только текст
+                            'Dim answer = Await dialog.Ask(question)
 
+                            ' Произвольный вопрос
+                            For Each answer In dialog.AskStream(question)
+                                If answer.Metadata.IsFirstFragment Then
+                                    Console.Write("Ответ модели: " & answer.Content)
+                                Else
+                                    Console.Write(answer.Content)
+                                End If
+                            Next
+
+                            'Console.WriteLine("Ответ модели: " & answer.Content)
+                            Console.WriteLine()
+
+                        Catch ex As OperationCanceledException
+                            Console.WriteLine("Запрос отменён")
+
+                        End Try
+                    Loop
+
+                End Using
             End Using
         End Using
-
     End Function
+
+
+    Public Shared Sub GetImageDescription()
+        Using dialog As New ChatDialog(New ChatClient(clientOptions))
+            Try
+                For Each answer In dialog.AskStream("Напиши, что изображено на фотографии", "D:\testImage.jpg")
+                    If answer.Metadata.IsFirstFragment Then
+                        Console.Write("Ответ модели: " & answer.Content)
+                    Else
+                        Console.Write(answer.Content)
+                    End If
+                Next
+
+            Catch ex As OperationCanceledException
+                Console.WriteLine("Запрос отменён")
+
+            End Try
+        End Using
+    End Sub
 
 End Class

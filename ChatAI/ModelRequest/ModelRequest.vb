@@ -1,6 +1,6 @@
 ﻿Imports System.Text.Json.Serialization
 
-Friend Class ModelRequestRoot
+Friend Class ModelRequest
 
     <JsonPropertyName("model")>
     Public Property Model As String
@@ -9,7 +9,7 @@ Friend Class ModelRequestRoot
     Public Property Stream As Boolean
 
     <JsonPropertyName("messages")>
-    Public Property Messages As IEnumerable(Of ModelRequestMessage)
+    Public Property Messages As IEnumerable(Of ModelMessage)
 
     <JsonPropertyName("temperature")>
     Public Property Temperature As Double?

@@ -66,26 +66,54 @@ Public Class ChatDialog
         Return assistantMsg
     End Function
 
+
+    ''' <summary>
+    ''' Метод диалога позволяет запросить ответ по мере генерации результата с прикреплением изображения
+    ''' </summary>
+    ''' <param name="ImagePath">Путь к файлу изображения</param>
+    ''' <param name="UserText">Промт пользователя</param>
+    ''' <returns>Объект ответа полученный от LLM</returns>
+    Public Iterator Function AskStream(UserPromt As String, ImagePath As String, Optional Ct As CancellationToken = Nothing) As IEnumerable(Of ChatMessage)
+        Dim reqMsg As New ChatMessage(ChatRole.User, Nothing)
+
+        reqMsg.ContentParts.Add(New ChatImagePart(FileToUrlBase64(ImagePath)))
+        reqMsg.ContentParts.Add(New ChatTextPart(UserPromt))
+
+        For Each resMsg In InternalAskStream(reqMsg, Ct)
+            Yield resMsg
+        Next
+    End Function
+
     ''' <summary>
     ''' Метод диалога позволяет запросить ответ по мере генерации результата
     ''' </summary>
     ''' <param name="UserText">Промт пользователя</param>
     ''' <returns>Объект ответа полученный от LLM</returns>
-    Public Iterator Function AskStream(UserText As String, Optional Ct As CancellationToken = Nothing) As IEnumerable(Of ChatMessage)
-        Dim userMsg As New ChatMessage(ChatRole.User, UserText)
+    Public Iterator Function AskStream(UserPromt As String, Optional Ct As CancellationToken = Nothing) As IEnumerable(Of ChatMessage)
+        Dim reqMsg As New ChatMessage(ChatRole.User, UserPromt)
+
+        For Each resMsg In InternalAskStream(reqMsg, Ct)
+            Yield resMsg
+        Next
+    End Function
+
+    ''' <summary>
+    ''' Метод диалога позволяет запросить ответ по мере генерации результата
+    ''' </summary>
+    Private Iterator Function InternalAskStream(UserMessage As ChatMessage, Optional Ct As CancellationToken = Nothing) As IEnumerable(Of ChatMessage)
+
+        Dim reqMessages As IEnumerable(Of ChatMessage)
 
         ' 1. Сообщение пользователя кладём в контекст
         If useContext Then
-            dialogContext.Messages.Add(userMsg)
+            dialogContext.Messages.Add(UserMessage)
         End If
-
-        Dim reqMessages As IEnumerable(Of ChatMessage)
 
         ' 2. Сообщения, которые отправятся в модель
         If useContext Then
             reqMessages = dialogContext.Messages
         Else
-            reqMessages = {userMsg}
+            reqMessages = {UserMessage}
         End If
 
         ' 3. Последнее сообщение ассистента (для склейки и метаданных)

@@ -1,9 +1,10 @@
 ﻿Imports System.IO
 Imports System.Net.Http
 Imports System.Net.Http.Headers
-Imports System.Reflection.Metadata
 Imports System.Text
+Imports System.Text.Encodings.Web
 Imports System.Text.Json
+Imports System.Text.Json.Serialization
 Imports System.Threading
 
 Partial Public Class ChatClient
@@ -13,6 +14,12 @@ Partial Public Class ChatClient
     Private ReadOnly ownHttpClient As Boolean
     Private ReadOnly clientOptions As ChatClientOptions
     Private ReadOnly generationOptions As ChatGenerationOptions
+
+    Private ReadOnly jsonOptions As New JsonSerializerOptions With {
+            .DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            .Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+            .WriteIndented = True
+        }
 
     Private Function MapRole(role As ChatRole) As String
         Select Case role
@@ -28,15 +35,17 @@ Partial Public Class ChatClient
     ''' <summary>
     ''' Подготовить объект запроса по настройкам генерации ответов моделью
     ''' </summary>
-    Private Function PrepareModelRequest(Messages As IEnumerable(Of ChatMessage), IsStream As Boolean) As ModelRequestRoot
-        Dim request As New ModelRequestRoot With {
-                        .Model = clientOptions.Model,
-                        .Stream = IsStream,
-                        .Messages = Messages.Select(Function(m) New ModelRequestMessage With {
-                            .Role = MapRole(m.Role),
-                            .Content = m.Content
-                        })
-                    }
+    Private Function PrepareModelRequest(Messages As IEnumerable(Of ChatMessage), IsStream As Boolean) As ModelRequest
+        Dim reqMessages = Messages.Select(Function(m) New ModelMessage With {
+                                                            .Role = MapRole(m.Role),
+                                                            .Content = m.ContentParts
+                                                        })
+
+        Dim request As New ModelRequest With {
+                .Model = clientOptions.Model,
+                .Stream = IsStream,
+                .Messages = reqMessages
+            }
 
         If generationOptions.Temperature IsNot Nothing Then request.Temperature = generationOptions.Temperature
         If generationOptions.TopP IsNot Nothing Then request.TopP = generationOptions.TopP
@@ -47,7 +56,6 @@ Partial Public Class ChatClient
 
         Return request
     End Function
-
 
     ''' <summary>
     ''' Создание Http клиента для работы с LLM
@@ -88,9 +96,10 @@ Partial Public Class ChatClient
     ''' <returns>Объект ответа</returns>
     Public Async Function SendAsync(Messages As IEnumerable(Of ChatMessage), Optional Ct As CancellationToken = Nothing) As Task(Of ChatMessage)
         Dim reqModel = PrepareModelRequest(Messages, False)
-        Dim reqJson = JsonSerializer.Serialize(reqModel)
-        Dim request As New HttpRequestMessage(HttpMethod.Post, "chat/completions")
-        request.Content = New StringContent(reqJson, Encoding.UTF8, "application/json")
+        Dim reqJson = JsonSerializer.Serialize(reqModel, jsonOptions)
+        Dim request As New HttpRequestMessage(HttpMethod.Post, "chat/completions") With {
+            .Content = New StringContent(reqJson, Encoding.UTF8, "application/json")
+        }
 
         Using response = Await http.SendAsync(request, Ct).ConfigureAwait(False)
             response.EnsureSuccessStatusCode()
@@ -109,7 +118,7 @@ Partial Public Class ChatClient
 
     Public Iterator Function SendStreamAsync(Messages As IEnumerable(Of ChatMessage), Optional Ct As CancellationToken = Nothing) As IEnumerable(Of ChatMessage)
         Dim reqModel = PrepareModelRequest(Messages, True)
-        Dim reqJson = JsonSerializer.Serialize(reqModel)
+        Dim reqJson = JsonSerializer.Serialize(reqModel, jsonOptions)
         Dim request As New HttpRequestMessage(HttpMethod.Post, "chat/completions") With {
             .Content = New StringContent(reqJson, Encoding.UTF8, "application/json")
         }
