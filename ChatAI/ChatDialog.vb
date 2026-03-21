@@ -8,15 +8,6 @@ Public Class ChatDialog
     Private ReadOnly useContext As Boolean
 
     ''' <summary>
-    ''' Текущий контент диалога, если задан при создании диалога
-    ''' </summary>
-    Public ReadOnly Property Context As ChatContext
-        Get
-            Return dialogContext
-        End Get
-    End Property
-
-    ''' <summary>
     ''' Диалог БЕЗ контекста
     ''' </summary>
     ''' <param name="Client">Объект клиента</param>
@@ -29,7 +20,7 @@ Public Class ChatDialog
     ''' Диалог С готовым контекстом
     ''' </summary>
     ''' <param name="Client">Объект клиента</param>
-    ''' <param name="Context">Объект контекста, который может наполняться внешней средой</param>
+    ''' <param name="Context">Объект контекста, который создаётся внешней средой</param>
     Public Sub New(Client As ChatClient, Context As ChatContext)
         Me.client = Client
         Me.dialogContext = Context
@@ -54,7 +45,7 @@ Public Class ChatDialog
         If useContext Then
             reqMessages = dialogContext.Messages
         Else
-            reqMessages = New List(Of ChatMessage) From {userMsg}
+            reqMessages = {userMsg}
         End If
 
         Dim assistantMsg = Await client.SendAsync(reqMessages, Ct)

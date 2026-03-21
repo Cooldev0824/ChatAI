@@ -12,6 +12,7 @@ Partial Public Class ChatClient
 
     Private ReadOnly http As HttpClient
     Private ReadOnly ownHttpClient As Boolean
+
     Private ReadOnly clientOptions As ChatClientOptions
     Private ReadOnly generationOptions As ChatGenerationOptions
 
@@ -73,6 +74,8 @@ Partial Public Class ChatClient
     ''' <param name="GenerationOptions">Опции для настройки генерации ответа моделью</param>
     ''' <param name="HttpClient">Если имеется альтернативный настроенный HttpClient, можно передать, иначе создаём экземпляр по-умолчанию</param>
     Public Sub New(ClientOptions As ChatClientOptions, GenerationOptions As ChatGenerationOptions, Optional HttpClient As HttpClient = Nothing)
+        Me.clientOptions = ClientOptions
+        Me.generationOptions = GenerationOptions
 
         If HttpClient IsNot Nothing Then
             Me.http = HttpClient
@@ -84,8 +87,6 @@ Partial Public Class ChatClient
 
         Me.http.BaseAddress = ClientOptions.BaseUrl
         Me.http.DefaultRequestHeaders.Authorization = New AuthenticationHeaderValue("Bearer", ClientOptions.ApiKey)
-        Me.clientOptions = ClientOptions
-        Me.generationOptions = GenerationOptions
     End Sub
 
     ''' <summary>
